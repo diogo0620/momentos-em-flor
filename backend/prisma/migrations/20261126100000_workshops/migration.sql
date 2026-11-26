@@ -1,0 +1,3 @@
+CREATE TABLE "Workshop" ("id" SERIAL PRIMARY KEY, "name" TEXT NOT NULL, "description" TEXT NOT NULL, "date" TIMESTAMP(3) NOT NULL, "location" TEXT NOT NULL, "published" BOOLEAN NOT NULL DEFAULT false);
+CREATE TABLE "WorkshopInterest" ("id" SERIAL PRIMARY KEY, "workshopId" INTEGER NOT NULL REFERENCES "Workshop"("id") ON DELETE RESTRICT ON UPDATE CASCADE, "name" TEXT NOT NULL, "email" TEXT NOT NULL, "privacyAcceptedAt" TIMESTAMP(3) NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "WorkshopInterest_workshopId_email_key" ON "WorkshopInterest"("workshopId", "email");

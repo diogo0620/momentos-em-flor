@@ -58,6 +58,7 @@ export const adminNavigationGroups: NavigationGroup[] = [
       { href: "/admin/order-offers", label: "Propostas", icon: ClipboardList },
       { href: "/admin/florists", label: "Floristas", icon: Flower2 },
       { href: "/admin/support", label: "Suporte", icon: LifeBuoy },
+      { href: "/admin/workshops", label: "Formações", icon: LifeBuoy },
     ],
   },
   {

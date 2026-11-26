@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { WorkshopsModule } from './workshops/workshops.module';
 import { ConfigModule } from '@nestjs/config';
 
 import { PrismaModule } from './prisma/prisma.module';
@@ -29,6 +30,7 @@ import { SupportModule } from './support/support.module';
 
 @Module({
   imports: [
+    WorkshopsModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig],

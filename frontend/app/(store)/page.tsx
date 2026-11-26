@@ -3,13 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, Flower2, Camera, Quote, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Flower2, Camera, Quote } from "lucide-react";
 import type { PublicProductList } from "@/types/products/public/public-product-list";
 import { publicProductsApi } from "@/lib/api/products/public-products";
 import ProductCard from "@/components/store/products/ProductCard";
 import SocialVideoCarousel, { type HomeMedia } from "@/components/store/home/SocialVideoCarousel";
-import { storeSettingsApi } from "@/lib/api/store-settings/store-settings";
-import type { StoreSettings } from "@/types/store-settings/store-settings";
 import { blogPosts } from "@/lib/blog/posts";
 
 const container = "mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-16";
@@ -48,7 +46,6 @@ const editorialMoments = [
 const shoppingMoments = [
   { title: "Aniversários", text: "Para celebrar mais um capítulo.", categoryId: process.env.NEXT_PUBLIC_HOME_MOMENT_BIRTHDAY_CATEGORY_ID, image: process.env.NEXT_PUBLIC_HOME_MOMENT_BIRTHDAY },
   { title: "Amor e romance", text: "Para dizer o que fica por dizer.", categoryId: process.env.NEXT_PUBLIC_HOME_MOMENT_LOVE_CATEGORY_ID, image: process.env.NEXT_PUBLIC_HOME_MOMENT_LOVE },
-  { title: "Casamentos", text: "Flores à altura de um dia inesquecível.", categoryId: process.env.NEXT_PUBLIC_HOME_MOMENT_WEDDING_CATEGORY_ID, image: process.env.NEXT_PUBLIC_HOME_MOMENT_WEDDING },
   { title: "Nascimentos", text: "Uma receção delicada para um novo começo.", categoryId: process.env.NEXT_PUBLIC_HOME_MOMENT_NEW_BABY_CATEGORY_ID, image: process.env.NEXT_PUBLIC_HOME_MOMENT_NEW_BABY },
   { title: "Agradecer", text: "Um gesto bonito para reconhecer quem importa.", categoryId: process.env.NEXT_PUBLIC_HOME_MOMENT_THANK_YOU_CATEGORY_ID, image: process.env.NEXT_PUBLIC_HOME_MOMENT_THANK_YOU },
   { title: "Funerais e homenagens", text: "Com respeito, serenidade e significado.", categoryId: process.env.NEXT_PUBLIC_HOME_MOMENT_FUNERAL_CATEGORY_ID, image: process.env.NEXT_PUBLIC_HOME_MOMENT_FUNERAL },
@@ -58,7 +55,6 @@ export default function HomePage() {
   const [products, setProducts] = useState<PublicProductList[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
   const videos = configuredMedia;
   const instagramUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
 
@@ -66,12 +62,10 @@ export default function HomePage() {
     let cancelled = false;
     void Promise.allSettled([
       publicProductsApi.getAll({ page: 1, pageSize: 4, featured: true }),
-      storeSettingsApi.getPublic(),
-    ]).then(([featured, settings]) => {
+    ]).then(([featured]) => {
       if (cancelled) return;
       if (featured.status === "fulfilled") setProducts(featured.value.items);
       else setFailed(true);
-      if (settings.status === "fulfilled") setStoreSettings(settings.value);
       setLoading(false);
     });
     return () => {
@@ -233,30 +227,6 @@ export default function HomePage() {
       <section className="overflow-hidden bg-[#f4ede5] py-16 sm:py-24" aria-labelledby="editorial-reviews-title">
         <div className={container}>
           <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-end"><div><Quote size={34} strokeWidth={1} className="text-[#8a5751]" /><p className="editorial-kicker mt-6">A experiência Momentos em Flor</p><h2 id="editorial-reviews-title" className="mt-3 text-4xl leading-tight tracking-[-.045em] sm:text-6xl">Um gesto bonito.<br /><em className="font-normal text-[#8a5751]">Do início ao fim.</em></h2><p className="mt-5 max-w-md text-sm leading-7 text-[#68665f]">Esta é a experiência que orienta cada escolha da marca — sem avaliações inventadas nem promessas vazias.</p></div><div className="grid gap-4 md:grid-cols-3">{editorialMoments.map((moment, index) => <article key={moment.number} className={`min-h-64 border border-[#d9cec0] p-6 ${index === 1 ? "bg-[#293e32] text-white md:-translate-y-8" : "bg-white/70"}`}><p className={`text-xs font-semibold tracking-[.18em] ${index === 1 ? "text-[#cbd5c2]" : "text-[#8a5751]"}`}>{moment.number}</p><h3 className="mt-16 text-2xl leading-tight">{moment.title}</h3><p className={`mt-4 text-sm leading-7 ${index === 1 ? "text-white/70" : "text-[#68665f]"}`}>{moment.text}</p></article>)}</div></div>
-        </div>
-      </section>
-
-      <section className="overflow-hidden bg-[#f8f6f1] py-16 sm:py-24" aria-labelledby="store-title">
-        <div className={container}>
-          <div className="grid overflow-hidden bg-[#e9eadf] lg:grid-cols-2 lg:items-stretch">
-            <div className="relative min-h-[360px] bg-[#dfe2d7] sm:min-h-[480px]">
-              {process.env.NEXT_PUBLIC_HOME_STORE_VIDEO ? (
-                <video autoPlay muted loop playsInline preload="metadata" poster={process.env.NEXT_PUBLIC_HOME_STORE_IMAGE} aria-label="Conhece o espaço da Momentos em Flor" className="absolute inset-0 h-full w-full object-cover">
-                  <source src={process.env.NEXT_PUBLIC_HOME_STORE_VIDEO} />
-                </video>
-              ) : (
-                <Image src={process.env.NEXT_PUBLIC_HOME_STORE_IMAGE || process.env.NEXT_PUBLIC_HOME_HERO || "/hero.png"} alt="Espaço Momentos em Flor" fill sizes="(max-width: 1023px) 100vw, 50vw" className="object-cover" />
-              )}
-            </div>
-            <div className="flex flex-col justify-center px-7 py-12 sm:px-12 lg:px-16 lg:py-16">
-              <p className="editorial-kicker">A nossa casa</p>
-              <h2 id="store-title" className="mt-4 text-4xl leading-tight tracking-[-.04em] sm:text-5xl">Onde cada gesto<br /><em className="font-normal text-[#8a5751]">ganha forma.</em></h2>
-              <p className="mt-6 max-w-lg text-sm leading-7 text-[#5f695e]">Conhece o espaço por detrás da Momentos em Flor: o lugar onde se juntam sensibilidade, cuidado e atenção aos detalhes que chegam a cada entrega.</p>
-              {storeSettings?.companyAddress && <div className="mt-7 flex items-start gap-3 border-t border-[#ccd1c4] pt-6"><MapPin size={20} className="mt-0.5 shrink-0 text-[#8a5751]" /><div><p className="text-xs font-bold uppercase tracking-[.12em] text-[#596455]">Localização</p><p className="mt-2 text-sm leading-6 text-[#5f695e]">{storeSettings.companyAddress}</p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeSettings.companyAddress)}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">Ver no mapa <ArrowUpRight size={15} /></a></div></div>}
-              <p className="mt-6 text-xs leading-5 text-[#747d70]">Antes de visitar, confirma a disponibilidade através dos nossos contactos.</p>
-              <Link href="/contact" className="mt-6 inline-flex min-h-12 w-fit items-center gap-5 rounded-full bg-[#293e32] px-6 py-3 text-sm font-semibold text-white">Contactar a loja <ArrowUpRight size={17} /></Link>
-            </div>
-          </div>
         </div>
       </section>
 

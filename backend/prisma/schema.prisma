@@ -194,6 +194,27 @@ enum ReviewCategory {
 // CATEGORY
 //
 
+model Workshop {
+  id Int @id @default(autoincrement())
+  name String
+  description String
+  date DateTime
+  location String
+  published Boolean @default(false)
+  interests WorkshopInterest[]
+}
+
+model WorkshopInterest {
+  id Int @id @default(autoincrement())
+  workshopId Int
+  workshop Workshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  name String
+  email String
+  privacyAcceptedAt DateTime
+  createdAt DateTime @default(now())
+  @@unique([workshopId, email])
+}
+
 model Category {
   id          Int     @id @default(autoincrement())
   name        String  @unique
